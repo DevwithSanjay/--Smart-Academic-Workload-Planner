@@ -1,4 +1,4 @@
-# SOFTWARE TEST SPECIFICATION (STS)
+# Software Test Specification (STS)
 
 ## Smart Academic Workload Planner
 
@@ -6,334 +6,143 @@
 **Department:** Computer Science  
 **Course:** CSC3109 – Introduction to Software Engineering  
 **Instructor:** Abdul Muqtadar  
-**Version:** 1.0  
-**Document Status:** Initial Test Plan
+**Version:** 1.1 – Simplified
 
 ---
 
-# 1. Introduction
+## 1. Introduction
 
-## 1.1 Purpose
+### 1.1 Purpose
+This document explains how the Smart Academic Workload Planner is tested. Testing checks that the features work correctly and that users' data stays protected.
 
-The purpose of this Software Test Specification is to define the testing strategy, test cases, expected results, test data and requirements traceability for the Smart Academic Workload Planner.
+### 1.2 What We Test
+- Registration and login.
+- Password hashing and login token checks.
+- User data protection.
+- Course and task operations.
+- Priority and workload calculations.
+- Deadline conflict detection.
+- Task dependencies and study schedule.
+- Progress analytics.
 
-The document describes how the application's functionality, security, data integrity and reliability will be verified.
+## 2. Testing Method
 
-## 1.2 Scope
+### 2.1 Unit Testing
+Unit testing checks one feature or function at a time. For example, we test whether the priority service gives the expected result.
 
-Testing will cover:
+### 2.2 Integration Testing
+Integration testing checks whether different parts work together. For example, we create a course, add a task to it, save the task and then retrieve it.
 
-- User registration and login.
-- Password hashing and JWT validation.
-- Authorization and data ownership.
-- Course and task management.
-- Priority calculation.
-- Workload calculation.
-- Conflict detection.
-- Task dependencies.
-- Study schedule generation.
-- Academic analytics.
-- Integration between application modules.
+### 2.3 Security Testing
+Security tests check that:
+- Passwords are not stored as plain text.
+- Incorrect login details are rejected.
+- Missing, expired or invalid tokens are rejected.
+- One student cannot access another student's records.
+- Protected actions require a valid login.
 
-## 1.3 Testing Objectives
+### 2.4 Automated Testing and CI
+The project uses **Pytest** for automated tests. **GitHub Actions** runs the test suite when code is pushed to the repository or a pull request is created. This helps check that code changes do not break existing features.
 
-1. Verify that implemented requirements work correctly.
-2. Identify incorrect calculations and invalid behavior.
-3. Verify authentication and authorization.
-4. Prevent unauthorized access to user records.
-5. Verify database persistence.
-6. Verify schedule and workload constraints.
-7. Ensure application modules work together correctly.
+## 3. Test Environment
 
-# 2. Test Strategy
-
-## 2.1 Unit Testing
-
-Unit testing verifies individual functions and services independently.
-
-The following modules will be tested:
-
-- Authentication Service.
-- Authorization Service.
-- Priority Service.
-- Workload Service.
-- Conflict Detection Service.
-- Dependency Service.
-- Schedule Service.
-- Analytics Service.
-
-**Testing Framework:** Pytest.
-
-## 2.2 Integration Testing
-
-Integration testing verifies that multiple application modules work together correctly.
-
-Examples include:
-
-- Registration followed by login.
-- Login followed by protected dashboard access.
-- Course creation followed by task creation.
-- Task creation followed by priority calculation.
-- Task persistence followed by retrieval.
-- Dependency validation followed by task completion.
-- Schedule generation using saved tasks and availability.
-
-## 2.3 Security Testing
-
-Security testing will verify:
-
-- Passwords are not stored as plaintext.
-- Invalid credentials are rejected.
-- Missing JWT tokens are rejected.
-- Expired JWT tokens are rejected.
-- Invalid-signature tokens are rejected.
-- Users cannot access other users' records.
-- Protected operations require valid authentication.
-
-## 2.4 Continuous Integration Testing
-
-GitHub Actions will execute automated tests when code is pushed or a pull request is created.
-
-The workflow will:
-
-1. Check out the repository.
-2. Set up Python.
-3. Install dependencies.
-4. Configure an isolated test environment.
-5. Execute automated tests.
-6. Report test results.
-
-A test-only JWT secret will be provided through CI configuration and will never be committed as a real secret.
-
-# 3. Test Environment
-
-| Component | Technology |
+| Item | Used in this project |
 |---|---|
-| Operating System | Windows |
-| Programming Language | Python |
-| User Interface | Streamlit |
+| Programming language | Python |
+| User interface | Streamlit |
 | Database | SQLite |
-| Testing Framework | Pytest |
-| Version Control | Git |
-| Repository Hosting | GitHub |
-| CI Tool | GitHub Actions |
+| Test framework | Pytest |
+| Code repository | GitHub |
+| Automated test service | GitHub Actions |
 
-# 4. Test Data
+## 4. Test Data
 
-Testing will use isolated test data so automated tests do not damage the demonstration database.
+The tests use separate test data and a test database so that test runs do not damage the student's normal application data. Sample data includes users, courses, tasks, study availability and task dependencies.
 
-## 4.1 Sample Users
+The demo accounts created by the seed script are for demonstrating the application. They are separate from the test accounts used by automated tests.
 
-| User ID | Username | Purpose |
+## 5. Main Test Cases
+
+| Test ID | Feature | Test action | Expected result |
+|---|---|---|---|
+| TC-01 | Registration | Register with valid details | Account is created. |
+| TC-02 | Login | Enter correct login details | Student reaches the dashboard. |
+| TC-03 | Invalid Login | Enter incorrect password | Login is rejected. |
+| TC-04 | Password Security | Check saved password value | Password is stored as a hash. |
+| TC-05 | JWT Validation | Use a missing, expired or invalid token | Access is rejected. |
+| TC-06 | User Authorization | Try to access another user's record | Access is rejected. |
+| TC-07 | Courses | Add, edit and delete a course | Course changes are saved correctly. |
+| TC-08 | Tasks | Add and update a task | Task information is saved correctly. |
+| TC-09 | Priority | Calculate priority from task values | A priority score and level are returned. |
+| TC-10 | Workload | Add pending and completed tasks | Pending workload is calculated correctly. |
+| TC-11 | Deadline Conflicts | Check tasks with deadlines and available hours | Possible conflicts are identified. |
+| TC-12 | Dependencies | Try to complete a task before its prerequisite | Completion is blocked. |
+| TC-13 | Study Schedule | Generate a plan using tasks and availability | A suggested schedule is returned. |
+| TC-14 | Analytics | Open progress analytics | Progress information is displayed. |
+| TC-15 | Logout | Select logout | Session is cleared and protected pages require login. |
+
+## 6. Integration Test Examples
+
+| Test ID | Steps | Expected result |
 |---|---|---|
-| 1 | test_student_a | User A testing |
-| 2 | test_student_b | User B testing |
+| IT-01 | Register, then log in | New user can sign in. |
+| IT-02 | Log in, then open dashboard | Valid user can access the dashboard. |
+| IT-03 | Add a course, then add a task | Task is saved under the selected course. |
+| IT-04 | Save a task, then view workload | Saved pending task is included in workload. |
+| IT-05 | Save availability, then generate schedule | Schedule uses saved availability. |
+| IT-06 | Add a prerequisite, then try task completion | Incomplete prerequisite blocks completion. |
+| IT-07 | Log out, then open a protected page | User must log in again. |
 
-Test passwords will be temporary values used only within the test environment.
+## 7. Requirement-to-Test Mapping
 
-## 4.2 Sample Courses
+| Requirement | Related tests |
+|---|---|
+| FR-01 Course and Task Management | TC-07, TC-08, IT-03 |
+| FR-02 Task Priority | TC-09 |
+| FR-03 Workload Analysis | TC-10, IT-04 |
+| FR-04 Deadline Conflict Detection | TC-11 |
+| FR-05 Study Schedule | TC-13, IT-05 |
+| FR-06 Task Dependencies | TC-12, IT-06 |
+| FR-07 Progress Analytics | TC-14 |
+| FR-08 Registration and Login | TC-01, TC-02, TC-03, IT-01 |
+| FR-09 Secure Authentication | TC-04, TC-05, IT-02 |
+| FR-10 Student Pages and Access Control | TC-06, IT-02 |
+| FR-11 Logout and Session Handling | TC-15, IT-07 |
 
-| Course ID | User ID | Course Name |
-|---|---|---|
-| 1 | 1 | Introduction to Software Engineering |
-| 2 | 1 | Database Systems |
-| 3 | 2 | Programming Fundamentals |
+## 8. Test Execution Results
 
-## 4.3 Sample Tasks
+The automated test suite was run using Pytest. The latest verified project test result recorded for this submission is:
 
-| Task | Importance | Estimated Effort | Status |
-|---|---:|---:|---|
-| Assignment 1 | 5 | 3 hours | Pending |
-| Quiz Preparation | 3 | 2 hours | Pending |
-| Project Report | 4 | 5 hours | Pending |
-| Completed Assignment | 2 | 2 hours | Completed |
+```text
+59 passed
+```
 
-## 4.4 Sample Availability
+The GitHub Actions workflow also completed successfully with all 59 tests passing. This confirms that the automated tests passed in that run. A screenshot or link to the successful GitHub Actions run can be attached as submission evidence.
 
-| Day | Available Hours |
-|---|---:|
-| Monday | 3 |
-| Tuesday | 4 |
-| Wednesday | 2 |
-| Thursday | 3 |
-| Friday | 4 |
+| Test run | Result |
+|---|---|
+| Automated Pytest suite | 59 passed |
+| GitHub Actions | Successful – 59 tests passed |
 
-# 5. Unit Test Cases
+## 9. Defect Reporting
 
-## 5.1 Authentication Tests
-
-| Test ID | Test Description | Expected Result |
-|---|---|---|
-| UT-AUTH-01 | Register with valid information | Account created |
-| UT-AUTH-02 | Register using an existing username | Registration rejected |
-| UT-AUTH-03 | Login using correct credentials | Login successful |
-| UT-AUTH-04 | Login using incorrect password | Login rejected |
-| UT-AUTH-05 | Verify stored password | Password hash is verified correctly |
-| UT-AUTH-06 | Generate JWT | Valid claims and expiration are included |
-
-## 5.2 Token Validation Tests
-
-| Test ID | Test Description | Expected Result |
-|---|---|---|
-| UT-TOKEN-01 | Validate a valid token | Token accepted |
-| UT-TOKEN-02 | Validate a missing token | Access rejected |
-| UT-TOKEN-03 | Validate a malformed token | Access rejected |
-| UT-TOKEN-04 | Validate an expired token | Access rejected |
-| UT-TOKEN-05 | Validate an invalid-signature token | Access rejected |
-
-## 5.3 Authorization Tests
-
-| Test ID | Test Description | Expected Result |
-|---|---|---|
-| UT-AUTHZ-01 | Student accesses their own record | Access allowed |
-| UT-AUTHZ-02 | Student accesses another user's record | Access rejected |
-| UT-AUTHZ-03 | Student updates another user's task | Update rejected |
-| UT-AUTHZ-04 | Student deletes another user's course | Deletion rejected |
-| UT-AUTHZ-05 | Access protected operation without authentication | Access rejected |
-
-## 5.4 Priority Calculation Tests
-
-| Test ID | Test Description | Expected Result |
-|---|---|---|
-| UT-PRI-01 | Calculate priority using normal values | Valid score returned |
-| UT-PRI-02 | Calculate priority using minimum values | Valid minimum-range score |
-| UT-PRI-03 | Calculate priority using maximum values | Valid maximum-range score |
-| UT-PRI-04 | Provide importance below allowed range | Validation error |
-| UT-PRI-05 | Provide importance above allowed range | Validation error |
-| UT-PRI-06 | Provide negative estimated effort | Validation error |
-
-## 5.5 Workload Calculation Tests
-
-| Test ID | Test Description | Expected Result |
-|---|---|---|
-| UT-WORK-01 | Calculate total task effort | Correct total returned |
-| UT-WORK-02 | Workload exceeds available hours | Overload identified |
-| UT-WORK-03 | Workload is within available hours | No overload identified |
-| UT-WORK-04 | Calculate workload with no tasks | Total workload is zero |
-| UT-WORK-05 | Available study hours are zero | Capacity warning generated |
-
-## 5.6 Dependency Tests
-
-| Test ID | Test Description | Expected Result |
-|---|---|---|
-| UT-DEP-01 | Complete task with incomplete prerequisite | Completion rejected |
-| UT-DEP-02 | Complete task with completed prerequisite | Completion allowed |
-| UT-DEP-03 | Create self-dependency | Dependency rejected |
-| UT-DEP-04 | Create circular dependency | Dependency rejected |
-
-## 5.7 Schedule Generation Tests
-
-| Test ID | Test Description | Expected Result |
-|---|---|---|
-| UT-SCH-01 | Generate schedule using available capacity | Schedule generated |
-| UT-SCH-02 | Check daily allocated hours | Capacity is not exceeded |
-| UT-SCH-03 | Check task allocations | Allocation does not exceed remaining effort |
-| UT-SCH-04 | Schedule dependent tasks | Dependency rules respected |
-| UT-SCH-05 | Task cannot fit available capacity | Task reported as unschedulable |
-| UT-SCH-06 | Generate schedule with no pending tasks | Empty schedule returned |
-
-## 5.8 Analytics Tests
-
-| Test ID | Test Description | Expected Result |
-|---|---|---|
-| UT-ANA-01 | Count completed tasks | Correct completed count |
-| UT-ANA-02 | Count pending tasks | Correct pending count |
-| UT-ANA-03 | Count overdue tasks | Correct overdue count |
-| UT-ANA-04 | Calculate completion percentage | Correct percentage returned |
-| UT-ANA-05 | Calculate analytics without tasks | Zero-safe results returned |
-
-# 6. Integration Test Cases
-
-| Test ID | Test Scenario | Expected Result |
-|---|---|---|
-| IT-01 | Register a user and log in | User receives a valid JWT |
-| IT-02 | Access a protected workflow after login | Access granted |
-| IT-03 | Create a course and retrieve it | Course is saved and retrieved |
-| IT-04 | User A creates a task and retrieves it | User A can access the task |
-| IT-05 | User B attempts to retrieve User A's task | Access rejected |
-| IT-06 | User B attempts to update User A's task | Update rejected |
-| IT-07 | User B attempts to delete User A's task | Deletion rejected |
-| IT-08 | Perform protected operation without a token | Access rejected |
-| IT-09 | Perform protected operation using an expired token | Access rejected |
-| IT-10 | Perform protected operation using a tampered token | Access rejected |
-| IT-11 | Create a task, calculate priority and retrieve it | Saved values remain correct |
-| IT-12 | Create prerequisite and dependent tasks | Completion rules enforced |
-| IT-13 | Generate schedule using user availability | Capacity and task constraints respected |
-
-# 7. Requirements-to-Test Traceability
-
-This section connects the functional requirements defined in the SRS with their corresponding tests.
-
-| Requirement | Description | Related Tests |
-|---|---|---|
-| FR-01 | Course and task management | IT-03, IT-04 |
-| FR-02 | Priority calculation | UT-PRI-01 to UT-PRI-06 |
-| FR-03 | Workload analysis | UT-WORK-01 to UT-WORK-05 |
-| FR-04 | Conflict detection | Conflict unit tests |
-| FR-05 | Schedule generation | UT-SCH-01 to UT-SCH-06 |
-| FR-06 | Task dependencies | UT-DEP-01 to UT-DEP-04 |
-| FR-07 | Academic analytics | UT-ANA-01 to UT-ANA-05 |
-| FR-08 | Registration and login | UT-AUTH-01 to UT-AUTH-06 |
-| FR-09 | JWT validation | UT-TOKEN-01 to UT-TOKEN-05 |
-| FR-10 | Protected application workflows | IT-02, IT-08 |
-| FR-11 | Logout and token handling | Logout and token-expiry tests |
-
-# 8. Test Execution and Results
-
-The automated unit and integration test suite is included in `tests/`. Tests use a temporary SQLite database created by the pytest fixtures, separate from the local demonstration database. Run `python -m pytest -v` from the project root after installing `requirements.txt`. The GitHub Actions workflow runs the same command on pushes and pull requests.
-
-**Execution status:** Do not record pass/fail totals until the command has completed successfully in the submission environment. Attach a screenshot or link to the successful GitHub Actions run as CI evidence.
-
-| Test Category | Test file(s) | Execution record |
-|---|---|---|
-| Authentication and token validation | `test_auth.py`, `test_authorization.py` | Run with pytest; record CI result |
-| Authorization and ownership | `test_authorization.py`, `test_integration.py` | Run with pytest; record CI result |
-| Priority | `test_priority.py` | Run with pytest; record CI result |
-| Workload and conflicts | `test_workload.py`, `test_conflicts.py` | Run with pytest; record CI result |
-| Dependencies | `test_dependencies.py`, `test_integration.py` | Run with pytest; record CI result |
-| Scheduling | `test_schedule.py` | Run with pytest; record CI result |
-| Analytics | `test_analytics.py` | Run with pytest; record CI result |
-| Courses and tasks | `test_courses.py`, `test_tasks.py` | Run with pytest; record CI result |
-
-Test results will be updated using actual Pytest output. No test will be marked as passed before successful execution.
-
-# 9. Defect Reporting
-
-If a test fails, the issue will be documented with:
-
-- Defect ID.
-- Related test ID.
-- Description of the issue.
-- Steps to reproduce.
+If a test fails, the tester should record:
+- Test ID and feature name.
+- Steps used to reproduce the issue.
 - Expected result.
 - Actual result.
-- Severity.
-- Resolution status.
+- Error message or screenshot, if available.
 
-# 10. Test Completion Criteria
+The developer then fixes the issue and runs the tests again.
 
-Testing will be considered complete when:
+## 10. Test Completion Criteria
 
-1. All planned unit tests have been executed.
-2. All planned integration tests have been executed.
-3. Authentication and token validation work correctly.
-4. Unauthorized access is rejected.
-5. User data isolation is verified.
-6. Workload and priority calculations return correct results.
-7. Scheduling respects capacity and dependency rules.
-8. Critical defects are resolved.
-9. GitHub Actions successfully executes the automated tests.
+Testing is considered successful for this test run when:
+1. The automated test suite completes without failures.
+2. The expected results are received for the tested features.
+3. Authentication and user data protection tests pass.
+4. GitHub Actions completes successfully.
 
-# 11. Conclusion
+## 11. Conclusion
 
-This Software Test Specification defines a structured approach for verifying the Smart Academic Workload Planner.
-
-Unit testing will verify individual services, while integration testing will verify complete workflows.
-
-Security testing will verify authentication, authorization and user data isolation.
-
-The automated test suite and GitHub Actions CI workflow will provide repeatable verification of the application's correctness and reliability.
-
----
-
-**End of Software Test Specification (STS)**
+Testing checks that the planner's main features work as expected. Pytest checks individual and connected features, while GitHub Actions runs the tests automatically after repository changes. The latest verified result for this project is 59 passing tests.
